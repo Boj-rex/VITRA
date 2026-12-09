@@ -2446,6 +2446,12 @@ export function CvEditorWorkspace({
                   <p className="mt-0.5 text-xs text-[#77786F] dark:text-[#94A3B8]">
                     Compare your CV against a target role. Missing qualifications are flagged honestly.
                   </p>
+                  <Link
+                    href={`/cover-letter?cvId=${cv.id}`}
+                    className="mt-1.5 inline-flex items-center gap-1 text-xs font-bold text-[#173B30] dark:text-[#34D399] hover:underline"
+                  >
+                    Write a tailored cover letter for this CV
+                  </Link>
                 </div>
 
                 {/* ATS Engine Selector */}

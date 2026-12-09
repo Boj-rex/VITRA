@@ -1387,6 +1387,84 @@ University of Lagos (2017 - 2021)
       );
       expect(updated?.structuredContent.experience.length).toBe(editedContent.experience.length);
     });
+
+    it("generates tailored cover letters grounded in CV facts and exports PDF & DOCX", async () => {
+      const { generateCoverLetterDeterministic } = await import("@/lib/cv/cover-letter");
+      const {
+        generateCoverLetterPdfBuffer,
+        generateCoverLetterDocxBuffer,
+      } = await import("@/lib/document-generation/cover-letter-generator");
+
+      const sampleCv = createEmptyStructuredCv("Nigeria");
+      sampleCv.personalInfo.fullName = "Chinedu Eze";
+      sampleCv.personalInfo.professionalTitle = "Product Designer";
+      sampleCv.personalInfo.email = "chinedu@example.com";
+      sampleCv.personalInfo.phone = "+2348099988776";
+      sampleCv.personalInfo.city = "Lagos";
+      sampleCv.summary = "Product Designer with 4 years designing fintech mobile apps and design systems.";
+      sampleCv.experience = [
+        {
+          id: "exp-1",
+          jobTitle: "Product Designer",
+          company: "KoraPay Labs",
+          location: "Lagos",
+          employmentType: "Full-time",
+          startDate: "2022",
+          endDate: "Present",
+          isCurrent: true,
+          responsibilities: "Led end-to-end UX research, Figma prototyping, and checkout flow redesign.",
+          achievements: ["Improved onboarding completion by 28%"],
+        },
+      ];
+      sampleCv.skills = [
+        { id: "sk-1", name: "Figma", category: "technical" },
+        { id: "sk-2", name: "Design Systems", category: "technical" },
+        { id: "sk-3", name: "UX Research", category: "technical" },
+      ];
+
+      const result = generateCoverLetterDeterministic({
+        cv: sampleCv,
+        jobTitle: "Senior Product Designer",
+        company: "Paystack",
+        hiringManager: "Tunde Bakare",
+        tone: "confident",
+        jobDescription:
+          "We are hiring a Senior Product Designer with strong Figma, Design Systems, and UX Research experience to optimize merchant checkout flows.",
+      });
+
+      expect(result.salutation).toBe("Dear Tunde Bakare,");
+      expect(result.subjectLine).toContain("Senior Product Designer");
+      expect(result.subjectLine).toContain("Paystack");
+      expect(result.fullText).toContain("KoraPay Labs");
+      expect(result.fullText).toContain("Chinedu Eze");
+      expect(result.matchedKeywords.length).toBeGreaterThan(0);
+
+      const pdfBuffer = await generateCoverLetterPdfBuffer({
+        fullName: sampleCv.personalInfo.fullName,
+        professionalTitle: sampleCv.personalInfo.professionalTitle,
+        email: sampleCv.personalInfo.email,
+        phone: sampleCv.personalInfo.phone,
+        location: "Lagos, Nigeria",
+        company: "Paystack",
+        jobTitle: "Senior Product Designer",
+        subjectLine: result.subjectLine,
+        bodyText: result.fullText,
+      });
+      expect(pdfBuffer.subarray(0, 5).toString("ascii")).toBe("%PDF-");
+
+      const docxBuffer = await generateCoverLetterDocxBuffer({
+        fullName: sampleCv.personalInfo.fullName,
+        professionalTitle: sampleCv.personalInfo.professionalTitle,
+        email: sampleCv.personalInfo.email,
+        phone: sampleCv.personalInfo.phone,
+        location: "Lagos, Nigeria",
+        company: "Paystack",
+        jobTitle: "Senior Product Designer",
+        subjectLine: result.subjectLine,
+        bodyText: result.fullText,
+      });
+      expect(docxBuffer.subarray(0, 2).toString("ascii")).toBe("PK");
+    });
   });
 });
 

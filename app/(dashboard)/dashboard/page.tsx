@@ -1,6 +1,6 @@
 import React from "react";
 import Link from "next/link";
-import { FilePlus2, FileUp, Sparkles, FolderKanban } from "lucide-react";
+import { FilePlus2, FileSignature, FileUp, Sparkles, FolderKanban } from "lucide-react";
 import { requireAuthenticatedUser } from "@/lib/auth/session";
 import { cvService } from "@/services/cv-service";
 import { CvCardList } from "@/components/dashboard/CvCardList";
@@ -66,7 +66,7 @@ export default async function DashboardPage() {
       </section>
 
       {/* Primary Action Cards */}
-      <section className="grid gap-4 sm:grid-cols-2 font-tech">
+      <section className="grid gap-4 sm:grid-cols-3 font-tech">
         <Link href="/create" className="group block">
           <div className="h-full rounded-2xl border-2 border-black dark:border-[#333C52] bg-white dark:bg-[#1E2333] p-6 shadow-sticker hover:translate-x-[1px] hover:translate-y-[1px] transition-all cursor-pointer relative">
             <WashiTape color="blue" angle="left" className="-top-3 left-6" />
@@ -95,6 +95,22 @@ export default async function DashboardPage() {
             <h2 className="mt-4 text-lg font-bold text-[#111111] dark:text-white">Improve an Existing CV</h2>
             <p className="mt-1 text-xs text-[#55564E] dark:text-[#CBD5E1] leading-relaxed">
               Upload PDF or Word files to extract sections, audit ATS compliance, and fix weak verbs.
+            </p>
+          </div>
+        </Link>
+
+        <Link href="/cover-letter" className="group block">
+          <div className="h-full rounded-2xl border-2 border-black dark:border-[#333C52] bg-white dark:bg-[#1E2333] p-6 shadow-sticker hover:translate-x-[1px] hover:translate-y-[1px] transition-all cursor-pointer relative">
+            <WashiTape color="mint" angle="left" className="-top-3 left-6" />
+
+            <div className="flex items-start justify-between">
+              <div className="inline-flex h-11 w-11 items-center justify-center rounded-xl border-2 border-black dark:border-[#333C52] bg-[#EDE9FE] dark:bg-[#2E1065] text-[#5B21B6] dark:text-[#C4B5FD]">
+                <FileSignature className="h-5 w-5" />
+              </div>
+            </div>
+            <h2 className="mt-4 text-lg font-bold text-[#111111] dark:text-white">Write a Cover Letter</h2>
+            <p className="mt-1 text-xs text-[#55564E] dark:text-[#CBD5E1] leading-relaxed">
+              Generate a tailored cover letter from any job description grounded in your saved CV.
             </p>
           </div>
         </Link>

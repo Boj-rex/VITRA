@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import {
   CreditCard,
   FilePlus2,
+  FileSignature,
   FileUp,
   FolderKanban,
   LayoutDashboard,
@@ -28,6 +29,7 @@ const SIDEBAR_ITEMS = [
   { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
   { href: "/create", label: "Create a CV", icon: FilePlus2 },
   { href: "/upload", label: "Improve existing CV", icon: FileUp },
+  { href: "/cover-letter", label: "Write a Cover Letter", icon: FileSignature },
   { href: "/my-cvs", label: "My Documents", icon: FolderKanban },
   { href: "/templates", label: "Templates", icon: LayoutTemplate },
   { href: "/pricing", label: "Packages & Billing", icon: CreditCard },

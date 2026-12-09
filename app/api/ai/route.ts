@@ -5,10 +5,16 @@ import {
   analyzeCvContentWithAi,
   correctGrammarAndClarity,
   generateProfessionalSummary,
+  generateTailoredCoverLetterWithAi,
   improveWorkDescription,
   suggestSkillsFromExperience,
   tailorCvToJobWithAi,
 } from "@/lib/ai/openai-service";
+import {
+  composeFullCoverLetterText,
+  generateCoverLetterDeterministic,
+} from "@/lib/cv/cover-letter";
+import { createEmptyStructuredCv } from "@/lib/cv/defaults";
 import {
   compareCvWithJobDescription,
   evaluateCvQuality,
@@ -56,6 +62,26 @@ const aiActionSchema = z.discriminatedUnion("action", [
     jobTitle: z.string().trim().min(2).max(140),
     company: z.string().trim().max(140).default(""),
     jobDescription: z.string().trim().min(20).max(8000),
+    engine: z.enum(["ai", "hardcoded"]).optional(),
+  }),
+  z.object({
+    action: z.literal("cover-letter"),
+    cvId: z.string().trim().optional(),
+    fullName: z.string().trim().max(140).optional(),
+    professionalTitle: z.string().trim().max(140).optional(),
+    email: z.string().trim().max(160).optional(),
+    phone: z.string().trim().max(50).optional(),
+    location: z.string().trim().max(120).optional(),
+    jobTitle: z.string().trim().min(2, "Please enter a target job title").max(140),
+    company: z.string().trim().max(140).default(""),
+    hiringManager: z.string().trim().max(120).optional(),
+    jobDescription: z
+      .string()
+      .trim()
+      .min(20, "Please paste at least a short job description (20+ characters)")
+      .max(8000),
+    tone: z.enum(["professional", "confident", "enthusiastic", "executive"]).default("professional"),
+    customNotes: z.string().trim().max(1000).optional(),
     engine: z.enum(["ai", "hardcoded"]).optional(),
   }),
 ]);
@@ -255,6 +281,93 @@ export async function POST(request: Request) {
         systemAtsMode,
         data: aiRes.data,
         deterministicComparison,
+      });
+    }
+
+    if (payload.action === "cover-letter") {
+      let cvContent = createEmptyStructuredCv(user.country || "Nigeria");
+      if (payload.cvId) {
+        const existingCv = await cvService.getCv(payload.cvId, user.id);
+        if (!existingCv) {
+          return NextResponse.json({ ok: false, error: "Selected CV not found." }, { status: 404 });
+        }
+        cvContent = existingCv.structuredContent;
+      } else {
+        cvContent.personalInfo.fullName = payload.fullName || user.fullName || "";
+        cvContent.personalInfo.professionalTitle = payload.professionalTitle || "";
+        cvContent.personalInfo.email = payload.email || user.email || "";
+        cvContent.personalInfo.phone = payload.phone || "";
+        cvContent.personalInfo.city = payload.location || "";
+      }
+
+      const useHardcoded =
+        systemAtsMode === "deterministic_only" ||
+        (systemAtsMode === "user_choice" && payload.engine === "hardcoded");
+
+      if (useHardcoded) {
+        const letter = generateCoverLetterDeterministic({
+          cv: cvContent,
+          jobTitle: payload.jobTitle,
+          company: payload.company,
+          hiringManager: payload.hiringManager,
+          jobDescription: payload.jobDescription,
+          tone: payload.tone,
+          customNotes: payload.customNotes,
+        });
+        return NextResponse.json({
+          ok: true,
+          configured: true,
+          engine: "hardcoded",
+          data: letter,
+        });
+      }
+
+      const aiRes = await generateTailoredCoverLetterWithAi(user.id, {
+        cv: cvContent,
+        jobTitle: payload.jobTitle,
+        company: payload.company,
+        hiringManager: payload.hiringManager,
+        jobDescription: payload.jobDescription,
+        tone: payload.tone,
+        customNotes: payload.customNotes,
+      });
+
+      if (!aiRes.ok) {
+        const fallbackLetter = generateCoverLetterDeterministic({
+          cv: cvContent,
+          jobTitle: payload.jobTitle,
+          company: payload.company,
+          hiringManager: payload.hiringManager,
+          jobDescription: payload.jobDescription,
+          tone: payload.tone,
+          customNotes: payload.customNotes,
+        });
+        return NextResponse.json({
+          ok: true,
+          configured: false,
+          engine: "hardcoded_fallback",
+          warning: aiRes.error || "AI service unavailable; structured cover letter generated from your CV.",
+          data: fallbackLetter,
+        });
+      }
+
+      const fullText = composeFullCoverLetterText({
+        salutation: aiRes.data.salutation,
+        openingParagraph: aiRes.data.openingParagraph,
+        bodyParagraphs: aiRes.data.bodyParagraphs,
+        closingParagraph: aiRes.data.closingParagraph,
+        signOff: aiRes.data.signOff,
+        fullName: cvContent.personalInfo.fullName || user.fullName || "Candidate",
+      });
+
+      return NextResponse.json({
+        ok: true,
+        configured: true,
+        engine: "ai",
+        data: {
+          ...aiRes.data,
+          fullText,
+        },
       });
     }
 

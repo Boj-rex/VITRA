@@ -494,3 +494,63 @@ ${rawText.slice(0, 12000)}`;
 
   return runStructuredAi(userId, "cv-extraction", prompt, parsedCvAiSchema);
 }
+
+const coverLetterAiSchema = z.object({
+  subjectLine: z.string(),
+  salutation: z.string(),
+  openingParagraph: z.string(),
+  bodyParagraphs: z.array(z.string()).min(1).max(4),
+  closingParagraph: z.string(),
+  signOff: z.string(),
+  matchedKeywords: z.array(z.string()).default([]),
+  groundedFactsUsed: z.array(z.string()).default([]),
+});
+
+export async function generateTailoredCoverLetterWithAi(
+  userId: string,
+  input: {
+    cv: StructuredCvContent;
+    jobTitle: string;
+    company: string;
+    hiringManager?: string;
+    jobDescription: string;
+    tone?: "professional" | "confident" | "enthusiastic" | "executive";
+    customNotes?: string;
+  }
+) {
+  const recipient = input.hiringManager?.trim()
+    ? `Dear ${input.hiringManager.trim()},`
+    : "Dear Hiring Manager,";
+
+  const prompt = `Write a tailored, compelling, ATS-friendly cover letter for the target role based strictly on the candidate's real CV facts and the provided job description.
+
+STRICT RULES:
+- Use ONLY factual details from the Candidate CV and Custom Notes below. NEVER invent employers, degrees, certifications, skills, or metrics.
+- Align the candidate's genuine experience, NYSC/SIWES/projects (if applicable), education, and verified skills to the exact keywords and priorities in the Job Description.
+- Tone: ${input.tone || "professional"}.
+- Keep it concise (3-4 tight paragraphs total, around 250-380 words), natural, and ready to submit.
+- Use salutation "${recipient}".
+- Return JSON:
+{
+  "subjectLine": string,
+  "salutation": string,
+  "openingParagraph": string,
+  "bodyParagraphs": string[],
+  "closingParagraph": string,
+  "signOff": string,
+  "matchedKeywords": string[],
+  "groundedFactsUsed": string[]
+}
+
+Target Role: ${input.jobTitle}
+Target Company: ${input.company || "Target Organization"}
+Custom Candidate Notes: ${input.customNotes?.trim() || "None"}
+
+Job Description:
+${input.jobDescription.slice(0, 7000)}
+
+Candidate CV:
+${JSON.stringify(input.cv)}`;
+
+  return runStructuredAi(userId, "cover-letter", prompt, coverLetterAiSchema);
+}
