@@ -151,43 +151,135 @@ export const referenceItemSchema = z.object({
   contact: z.string().trim().max(140).default(""),
 });
 
+// Draft/autosave-safe item schemas used inside structuredCvContentSchema so
+// uploaded/parsed CVs and in-progress editor rows never fail PATCH autosave.
+const draftUrlSchema = z.string().trim().max(500).default("");
+
+const draftEducationItemSchema = z.object({
+  id: z.string().min(1),
+  institution: z.string().trim().max(240).default(""),
+  qualification: z.string().trim().max(160).default(""),
+  fieldOfStudy: z.string().trim().max(160).default(""),
+  startDate: z.string().trim().max(60).default(""),
+  endDate: z.string().trim().max(60).default(""),
+  isCurrent: z.boolean().default(false),
+  achievements: z.string().trim().max(1200).default(""),
+});
+
+const draftWorkExperienceItemSchema = z.object({
+  id: z.string().min(1),
+  jobTitle: z.string().trim().max(160).default(""),
+  company: z.string().trim().max(160).default(""),
+  location: z.string().trim().max(120).default(""),
+  employmentType: z.string().trim().max(60).default("Full-time"),
+  startDate: z.string().trim().max(60).default(""),
+  endDate: z.string().trim().max(60).default(""),
+  isCurrent: z.boolean().default(false),
+  responsibilities: z.string().trim().max(6000).default(""),
+  achievements: z.array(z.string().trim().max(1000)).default([]),
+});
+
+const draftAlternativeExperienceItemSchema = z.object({
+  id: z.string().min(1),
+  category: z.enum([
+    "academic-project",
+    "personal-project",
+    "internship",
+    "siwes",
+    "nysc",
+    "volunteering",
+    "leadership",
+    "freelance",
+    "practical-training",
+    "extracurricular",
+  ]),
+  title: z.string().trim().max(180).default(""),
+  organization: z.string().trim().max(160).default(""),
+  location: z.string().trim().max(120).default(""),
+  startDate: z.string().trim().max(60).default(""),
+  endDate: z.string().trim().max(60).default(""),
+  isCurrent: z.boolean().default(false),
+  description: z.string().trim().max(3000).default(""),
+});
+
+const draftSkillItemSchema = z.object({
+  id: z.string().min(1),
+  name: z.string().trim().max(120).default(""),
+  category: z.enum([
+    "technical",
+    "digital",
+    "communication",
+    "leadership",
+    "administrative",
+    "industry",
+    "languages",
+  ]),
+});
+
+const draftCertificationItemSchema = z.object({
+  id: z.string().min(1),
+  name: z.string().trim().max(200).default(""),
+  issuingOrganization: z.string().trim().max(160).default(""),
+  issueDate: z.string().trim().max(60).default(""),
+  expiryDate: z.string().trim().max(60).default(""),
+  credentialUrl: draftUrlSchema,
+});
+
+const draftProjectItemSchema = z.object({
+  id: z.string().min(1),
+  title: z.string().trim().max(200).default(""),
+  role: z.string().trim().max(160).default(""),
+  description: z.string().trim().max(2500).default(""),
+  technologies: z.array(z.string().trim().max(80)).default([]),
+  outcome: z.string().trim().max(1000).default(""),
+  projectUrl: draftUrlSchema,
+});
+
+const draftReferenceItemSchema = z.object({
+  id: z.string().min(1),
+  name: z.string().trim().max(160).default(""),
+  role: z.string().trim().max(160).default(""),
+  organization: z.string().trim().max(160).default(""),
+  contact: z.string().trim().max(200).default(""),
+});
+
 export const structuredCvContentSchema = z.object({
   personalInfo: z.object({
-    fullName: z.string().trim().max(120).default(""),
-    professionalTitle: z.string().trim().max(120).default(""),
+    fullName: z.string().trim().max(160).default(""),
+    professionalTitle: z.string().trim().max(160).default(""),
     email: z.string().trim().max(160).default(""),
-    phone: z.string().trim().max(30).default(""),
-    city: z.string().trim().max(80).default(""),
-    country: z.string().trim().max(80).default("Nigeria"),
-    linkedinUrl: z.string().trim().max(300).default(""),
-    portfolioUrl: z.string().trim().max(300).default(""),
-    websiteUrl: z.string().trim().max(300).default(""),
+    phone: z.string().trim().max(50).default(""),
+    city: z.string().trim().max(100).default(""),
+    country: z.string().trim().max(100).default("Nigeria"),
+    linkedinUrl: draftUrlSchema,
+    portfolioUrl: draftUrlSchema,
+    websiteUrl: draftUrlSchema,
   }),
-  summary: z.string().trim().max(2000).default(""),
+  summary: z.string().trim().max(5000).default(""),
   summaryContext: z
     .object({
-      background: z.string().max(800).default(""),
-      strengths: z.string().max(600).default(""),
-      interests: z.string().max(500).default(""),
-      relevantExperience: z.string().max(800).default(""),
-      targetRole: z.string().max(200).default(""),
+      background: z.string().max(1200).default(""),
+      strengths: z.string().max(1000).default(""),
+      interests: z.string().max(800).default(""),
+      relevantExperience: z.string().max(1200).default(""),
+      targetRole: z.string().max(250).default(""),
     })
     .optional(),
   hasFormalExperience: z.boolean().default(true),
-  experience: z.array(workExperienceItemSchema).default([]),
-  alternativeExperience: z.array(alternativeExperienceItemSchema).default([]),
-  education: z.array(educationItemSchema).default([]),
-  skills: z.array(skillItemSchema).default([]),
-  certifications: z.array(certificationItemSchema).default([]),
-  projects: z.array(projectItemSchema).default([]),
+  experience: z.array(draftWorkExperienceItemSchema).default([]),
+  alternativeExperience: z.array(draftAlternativeExperienceItemSchema).default([]),
+  education: z.array(draftEducationItemSchema).default([]),
+  skills: z.array(draftSkillItemSchema).default([]),
+  certifications: z.array(draftCertificationItemSchema).default([]),
+  projects: z.array(draftProjectItemSchema).default([]),
   additional: z.object({
-    memberships: z.array(z.string().trim().max(200)).default([]),
-    publications: z.array(z.string().trim().max(300)).default([]),
-    awards: z.array(z.string().trim().max(200)).default([]),
-    volunteerSummary: z.string().trim().max(1000).default(""),
-    languages: z.array(z.string().trim().max(80)).default([]),
-    interests: z.array(z.string().trim().max(80)).default([]),
-    references: z.array(referenceItemSchema).default([]),
+    memberships: z.array(z.string().trim().max(250)).default([]),
+    publications: z.array(z.string().trim().max(400)).default([]),
+    awards: z.array(z.string().trim().max(250)).default([]),
+    volunteerSummary: z.string().trim().max(2500).default(""),
+    languages: z.array(z.string().trim().max(100)).default([]),
+    interests: z.array(z.string().trim().max(100)).default([]),
+    references: z.array(draftReferenceItemSchema).default([]),
     omitReferences: z.boolean().default(true),
   }),
 });

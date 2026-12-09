@@ -70,11 +70,16 @@ function AnalysisInner() {
     setAiError(null);
     try {
       // Save any manual extraction corrections first
-      await fetch(`/api/cvs/${cv.id}`, {
+      const saveRes = await fetch(`/api/cvs/${cv.id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ structuredContent: cv.structuredContent }),
       });
+      if (!saveRes.ok) {
+        const errData = await saveRes.json().catch(() => ({}));
+        setAiError(errData.error || "Could not save your extracted CV changes before analysis.");
+        return;
+      }
 
       const res = await fetch("/api/ai", {
         method: "POST",
@@ -114,6 +119,7 @@ function AnalysisInner() {
   async function handleSaveAndOpenEditor() {
     if (!cv) return;
     setSaving(true);
+    setAiError(null);
     try {
       // Apply accepted or edited recommendations to summary/experience where matching
       const updatedContent = structuredClone(cv.structuredContent);
@@ -144,19 +150,28 @@ function AnalysisInner() {
         }
       }
 
-      await fetch(`/api/cvs/${cv.id}`, {
+      const patchRes = await fetch(`/api/cvs/${cv.id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ structuredContent: updatedContent }),
       });
 
+      if (!patchRes.ok) {
+        const errData = await patchRes.json().catch(() => ({}));
+        setAiError(errData.error || "Failed to save your CV updates. Please try again.");
+        return;
+      }
+
       await fetch(`/api/cvs/${cv.id}/versions`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ label: "Post-analysis improved draft" }),
-      });
+      }).catch(() => {});
 
       router.push(`/editor/${cv.id}`);
+      router.refresh();
+    } catch {
+      setAiError("Network error while saving your CV updates.");
     } finally {
       setSaving(false);
     }

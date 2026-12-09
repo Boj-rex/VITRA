@@ -193,12 +193,13 @@ export function CvEditorWorkspace({
   );
 
   const persistNow = useCallback(
-    async (record: CvRecord): Promise<boolean> => {
+    async (record: CvRecord, options?: { keepalive?: boolean }): Promise<boolean> => {
       setSaveState("saving");
       try {
         const res = await fetch(`/api/cvs/${record.id}`, {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
+          keepalive: options?.keepalive,
           body: JSON.stringify({
             title: record.title,
             templateId: record.templateId,
@@ -208,7 +209,11 @@ export function CvEditorWorkspace({
           }),
         });
         if (!res.ok) {
+          const errData = await res.json().catch(() => ({}));
           setSaveState("error");
+          if (errData?.error) {
+            setAiMessage(`Save failed: ${errData.error}`);
+          }
           return false;
         }
         setSaveState("saved");
@@ -247,11 +252,11 @@ export function CvEditorWorkspace({
   useEffect(() => {
     const handleVisibilityChange = () => {
       if (document.visibilityState === "hidden") {
-        persistNow(cvRef.current);
+        persistNow(cvRef.current, { keepalive: true });
       }
     };
     const handleBeforeUnload = () => {
-      persistNow(cvRef.current);
+      persistNow(cvRef.current, { keepalive: true });
     };
 
     window.addEventListener("beforeunload", handleBeforeUnload);
@@ -260,9 +265,27 @@ export function CvEditorWorkspace({
     return () => {
       window.removeEventListener("beforeunload", handleBeforeUnload);
       document.removeEventListener("visibilitychange", handleVisibilityChange);
-      persistNow(cvRef.current);
+      persistNow(cvRef.current, { keepalive: true });
     };
   }, [persistNow]);
+
+  function writeWizardCompatibleDraftCache(updated: CvRecord) {
+    if (typeof window !== "undefined" && updated.id) {
+      try {
+        sessionStorage.setItem(
+          `vitra_cv_draft_${updated.id}`,
+          JSON.stringify({
+            content: updated.structuredContent,
+            careerProfile: updated.careerProfile,
+            templateId: updated.templateId,
+            settings: updated.settings,
+            title: updated.title,
+            updatedAt: Date.now(),
+          })
+        );
+      } catch { }
+    }
+  }
 
   function updateContent(updater: (prev: StructuredCvContent) => StructuredCvContent) {
     setCv((prev) => {
@@ -271,11 +294,7 @@ export function CvEditorWorkspace({
         ...prev,
         structuredContent: nextContent,
       };
-      if (typeof window !== "undefined" && updated.id) {
-        try {
-          sessionStorage.setItem(`vitra_cv_draft_${updated.id}`, JSON.stringify(updated));
-        } catch { }
-      }
+      writeWizardCompatibleDraftCache(updated);
       return updated;
     });
   }
@@ -287,11 +306,7 @@ export function CvEditorWorkspace({
         ...prev,
         settings: nextSettings,
       };
-      if (typeof window !== "undefined" && updated.id) {
-        try {
-          sessionStorage.setItem(`vitra_cv_draft_${updated.id}`, JSON.stringify(updated));
-        } catch { }
-      }
+      writeWizardCompatibleDraftCache(updated);
       return updated;
     });
   }
@@ -304,7 +319,11 @@ export function CvEditorWorkspace({
     }
     setExporting(format);
     try {
-      await persistNow(cv);
+      const savedOk = await persistNow(cv);
+      if (!savedOk) {
+        setAiMessage("Could not save your latest edits before exporting. Please check your connection and try again.");
+        return;
+      }
       const res = await fetch(`/api/cvs/${cv.id}/export?format=${format}`);
       if (!res.ok) {
         if (res.status === 403) {
@@ -352,7 +371,16 @@ export function CvEditorWorkspace({
       if (!res.ok || !data.ok) {
         setAiMessage(data.error || "OpenAI is not configured for generative rewriting.");
       } else {
-        updateContent((c) => ({ ...c, summary: data.data.correctedText }));
+        const nextCv: CvRecord = {
+          ...cv,
+          structuredContent: {
+            ...cv.structuredContent,
+            summary: data.data.correctedText,
+          },
+        };
+        setCv(nextCv);
+        writeWizardCompatibleDraftCache(nextCv);
+        await persistNow(nextCv);
         setAiMessage("Summary refined while preserving your exact factual details.");
       }
     } catch {
@@ -383,22 +411,28 @@ export function CvEditorWorkspace({
       if (!res.ok || !data.ok) {
         setAiMessage(data.error || "OpenAI is not configured.");
       } else {
-        updateContent((c) => ({
-          ...c,
-          experience: c.experience.map((item) =>
-            item.id === expId
-              ? {
-                ...item,
-                responsibilities: data.data.improvedResponsibilities,
-                achievements:
-                  data.data.suggestedAchievements?.length > 0
-                    ? data.data.suggestedAchievements
-                    : item.achievements,
-              }
-              : item
-          ),
-        }));
-        setAiMessage("Role description refined.");
+        const nextCv: CvRecord = {
+          ...cv,
+          structuredContent: {
+            ...cv.structuredContent,
+            experience: cv.structuredContent.experience.map((item) =>
+              item.id === expId
+                ? {
+                  ...item,
+                  responsibilities: data.data.improvedResponsibilities,
+                  achievements:
+                    data.data.suggestedAchievements?.length > 0
+                      ? data.data.suggestedAchievements
+                      : item.achievements,
+                }
+                : item
+            ),
+          },
+        };
+        setCv(nextCv);
+        writeWizardCompatibleDraftCache(nextCv);
+        await persistNow(nextCv);
+        setAiMessage("Role description refined and saved.");
       }
     } catch {
       setAiMessage("Network error contacting AI service.");

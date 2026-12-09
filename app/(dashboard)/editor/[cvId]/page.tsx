@@ -4,6 +4,8 @@ import { requireAuthenticatedUser } from "@/lib/auth/session";
 import { cvService } from "@/services/cv-service";
 import { CvEditorWorkspace } from "@/components/cv-editor/CvEditorWorkspace";
 
+export const dynamic = "force-dynamic";
+
 export const metadata = {
   title: "CV Editor",
 };

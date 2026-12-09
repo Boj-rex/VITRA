@@ -1320,6 +1320,73 @@ describe("Scenario E, G & H: Tailoring Comparison, Cross-User Isolation & Progre
       const afterDeleteUser = localDevDb.getUserById(user.id);
       expect(afterDeleteUser?.avatarUrl).toBeNull();
     });
+
+    it("allows updating uploaded/improved CVs in the editor even with partial parsed fields or newly added blank items", async () => {
+      const { parseRawTextToStructuredCv } = await import("@/lib/document-processing/cv-parser");
+      const { updateCvRequestSchema } = await import("@/lib/validation/cv-schemas");
+
+      const sampleRawCv = `
+Adaeze Nwosu
+adaeze@example.com
++2348012345678
+
+SUMMARY
+Dedicated operations analyst with experience across fintech and logistics.
+
+WORK EXPERIENCE
+Operations Analyst | 2022 - Present
+- Reduced reconciliation turnaround by 35%.
+
+EDUCATION
+University of Lagos (2017 - 2021)
+`;
+      const parsedUpload = parseRawTextToStructuredCv(sampleRawCv);
+      const user = localDevDb.createUser({
+        fullName: "Adaeze Nwosu",
+        email: `adaeze_improve_${Date.now()}@example.com`,
+        password: "Password123!",
+        country: "Nigeria",
+      });
+
+      const created = localDevDb.createCv({
+        userId: user.id,
+        title: "Adaeze CV (Improved)",
+        careerProfile: "experienced-professional",
+        templateId: "classic-professional",
+        structuredContent: parsedUpload.structured,
+        settings: createDefaultEditorSettings("experienced-professional"),
+        status: "draft",
+      });
+
+      // Simulate user editing summary AND clicking "+ Add role" / "+ Add education" in the editor
+      const editedContent = structuredClone(created.structuredContent);
+      editedContent.summary = "Senior Operations Analyst driving 35% faster fintech reconciliation.";
+      editedContent.experience.push({
+        id: "new-blank-role",
+        jobTitle: "",
+        company: "",
+        location: "",
+        employmentType: "Full-time",
+        startDate: "",
+        endDate: "",
+        isCurrent: false,
+        responsibilities: "",
+        achievements: [],
+      });
+
+      const validation = updateCvRequestSchema.safeParse({
+        structuredContent: editedContent,
+      });
+      expect(validation.success).toBe(true);
+
+      const updated = localDevDb.updateCv(created.id, user.id, {
+        structuredContent: validation.success ? validation.data.structuredContent : editedContent,
+      });
+      expect(updated?.structuredContent.summary).toBe(
+        "Senior Operations Analyst driving 35% faster fintech reconciliation."
+      );
+      expect(updated?.structuredContent.experience.length).toBe(editedContent.experience.length);
+    });
   });
 });
 

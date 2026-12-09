@@ -6,6 +6,8 @@ import { cvService } from "@/services/cv-service";
 import { buttonVariants } from "@/components/ui/button";
 import { CvCardList } from "@/components/dashboard/CvCardList";
 
+export const dynamic = "force-dynamic";
+
 export const metadata = {
   title: "My CVs",
 };
