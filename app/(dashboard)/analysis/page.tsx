@@ -48,7 +48,7 @@ function AnalysisInner() {
           }
         }
       })
-      .catch(() => {});
+      .catch(() => { });
   }, []);
 
   useEffect(() => {
@@ -166,7 +166,7 @@ function AnalysisInner() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ label: "Post-analysis improved draft" }),
-      }).catch(() => {});
+      }).catch(() => { });
 
       router.push(`/editor/${cv.id}`);
       router.refresh();
@@ -269,8 +269,8 @@ function AnalysisInner() {
             {aiLoading
               ? "Auditing..."
               : atsEngineChoice === "hardcoded"
-              ? "Run Rule-Based ATS Review (Instant)"
-              : "Run AI Review"}
+                ? "Run Rule-Based ATS Review (Instant)"
+                : "Run AI Review"}
           </Button>
           <Button
             variant="primary"
