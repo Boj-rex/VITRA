@@ -1,7 +1,8 @@
 import React from "react";
 import Link from "next/link";
-import { FilePlus2, FileSignature, FileUp, Sparkles, FolderKanban } from "lucide-react";
+import { FilePlus2, FileSignature, FileUp, Lock, Sparkles, FolderKanban } from "lucide-react";
 import { requireAuthenticatedUser } from "@/lib/auth/session";
+import { hasCoverLetterAccess } from "@/lib/auth/plan-access";
 import { cvService } from "@/services/cv-service";
 import { CvCardList } from "@/components/dashboard/CvCardList";
 import { WashiTape } from "@/components/scrapbook/WashiTape";
@@ -19,6 +20,7 @@ export default async function DashboardPage() {
   const completedCount = cvs.filter((c) => c.status === "complete").length;
   const tailoredCount = cvs.filter((c) => c.status === "tailored").length;
   const hasActiveSubscription = user.role === "admin" || Boolean(user.planId && user.maxCvs > 0);
+  const canAccessCoverLetter = hasCoverLetterAccess(user);
 
   return (
     <div className="space-y-8 sm:space-y-10">
@@ -103,14 +105,19 @@ export default async function DashboardPage() {
           <div className="h-full rounded-2xl border-2 border-black dark:border-[#333C52] bg-white dark:bg-[#1E2333] p-6 shadow-sticker hover:translate-x-[1px] hover:translate-y-[1px] transition-all cursor-pointer relative">
             <WashiTape color="mint" angle="left" className="-top-3 left-6" />
 
-            <div className="flex items-start justify-between">
+            <div className="flex items-start justify-between gap-2">
               <div className="inline-flex h-11 w-11 items-center justify-center rounded-xl border-2 border-black dark:border-[#333C52] bg-[#EDE9FE] dark:bg-[#2E1065] text-[#5B21B6] dark:text-[#C4B5FD]">
                 <FileSignature className="h-5 w-5" />
               </div>
+              <span className="inline-flex items-center gap-1 rounded-full border border-black/20 dark:border-white/20 bg-[#EDE9FE] dark:bg-[#2E1065] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#5B21B6] dark:text-[#C4B5FD]">
+                {!canAccessCoverLetter && <Lock className="h-2.5 w-2.5" />}
+                <span>Pro &amp; Executive</span>
+              </span>
             </div>
             <h2 className="mt-4 text-lg font-bold text-[#111111] dark:text-white">Write a Cover Letter</h2>
             <p className="mt-1 text-xs text-[#55564E] dark:text-[#CBD5E1] leading-relaxed">
               Generate a tailored cover letter from any job description grounded in your saved CV.
+              {!canAccessCoverLetter && " Available on Pro & Executive plans."}
             </p>
           </div>
         </Link>

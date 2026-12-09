@@ -7,7 +7,7 @@ export const FAQ_ITEMS: FaqItem[] = [
   {
     question: "How does Vitra's pricing work?",
     answer:
-      "Vitra offers transparent, value-based packages: 2 CVs attract a fee of ₦6,000; anything above 2 up to 6 CVs attracts a fee of ₦15,000; and anything above 6 up to 13 CVs attracts a fee of ₦20,000 (with 13 CVs being the maximum allowance). Every package includes all 4 ATS-conscious templates, Gemini AI writing assistance, job tailoring, and unlimited PDF & Word (.docx) downloads.",
+      "Vitra offers transparent, value-based packages: 2 CVs attract a fee of ₦6,000; anything above 2 up to 6 CVs (Standard Career Pro) attracts a fee of ₦15,000; and anything above 6 up to 13 CVs (Executive & Multi-Track) attracts a fee of ₦20,000 (with 13 CVs being the maximum allowance). Every package includes all 4 ATS-conscious templates, Gemini AI writing assistance, job tailoring, and unlimited PDF & Word (.docx) downloads. The AI Cover Letter Studio is included exclusively with Standard Career Pro and Executive & Multi-Track packages.",
   },
   {
     question: "Can I create a strong CV if I have never held a formal job?",

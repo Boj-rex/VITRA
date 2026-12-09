@@ -2448,9 +2448,12 @@ export function CvEditorWorkspace({
                   </p>
                   <Link
                     href={`/cover-letter?cvId=${cv.id}`}
-                    className="mt-1.5 inline-flex items-center gap-1 text-xs font-bold text-[#173B30] dark:text-[#34D399] hover:underline"
+                    className="mt-1.5 inline-flex items-center gap-1.5 text-xs font-bold text-[#173B30] dark:text-[#34D399] hover:underline"
                   >
-                    Write a tailored cover letter for this CV
+                    <span>Write a tailored cover letter for this CV</span>
+                    <span className="rounded-full bg-[#EDE9FE] dark:bg-[#2E1065] px-2 py-0.5 text-[10px] font-bold text-[#5B21B6] dark:text-[#C4B5FD]">
+                      Pro &amp; Executive
+                    </span>
                   </Link>
                 </div>
 

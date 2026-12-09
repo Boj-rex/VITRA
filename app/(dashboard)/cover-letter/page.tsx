@@ -1,5 +1,6 @@
 import React from "react";
 import { requireAuthenticatedUser } from "@/lib/auth/session";
+import { hasCoverLetterAccess } from "@/lib/auth/plan-access";
 import { cvService } from "@/services/cv-service";
 import { CoverLetterStudio } from "@/components/cover-letter/CoverLetterStudio";
 
@@ -17,7 +18,7 @@ export default async function CoverLetterPage({
   const user = await requireAuthenticatedUser("/login");
   const { cvId } = await searchParams;
   const cvs = await cvService.listCvs(user.id);
-  const hasActiveSubscription = user.role === "admin" || Boolean(user.planId && user.maxCvs > 0);
+  const canAccessCoverLetter = hasCoverLetterAccess(user);
 
   return (
     <CoverLetterStudio
@@ -28,7 +29,8 @@ export default async function CoverLetterPage({
         email: user.email,
         country: user.country || "Nigeria",
       }}
-      hasActiveSubscription={hasActiveSubscription}
+      hasCoverLetterAccess={canAccessCoverLetter}
+      currentPlanId={user.planId || null}
     />
   );
 }

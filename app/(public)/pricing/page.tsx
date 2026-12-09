@@ -211,23 +211,26 @@ export default function PricingPage() {
           <div className="rounded-xl bg-[#D1FAE5] dark:bg-[#0E2E23] p-4 border-2 border-black/10 dark:border-white/10">
             <p className="font-tech font-bold text-[#065F46] dark:text-[#34D399] text-sm">3 to 6 CVs: ₦15,000</p>
             <p className="mt-1">
-              For anything above 2 CVs up to a maximum of 6 CVs. Ideal for job seekers exploring
-              multiple industries or applying across diverse job profiles.
+              For anything above 2 CVs up to a maximum of 6 CVs, plus full access to the AI
+              Cover Letter Studio. Ideal for job seekers applying across diverse roles.
             </p>
           </div>
           <div className="rounded-xl bg-[#E0F2FE] dark:bg-[#0F2942] p-4 border-2 border-black/10 dark:border-white/10">
             <p className="font-tech font-bold text-[#0369A1] dark:text-[#60A5FA] text-sm">7 to 13 CVs: ₦20,000</p>
             <p className="mt-1">
-              For anything above 6 CVs up to the absolute cap of 13 CVs. Maximum capacity for
-              seasoned leaders, consultants, and multi-track candidates.
+              For anything above 6 CVs up to the absolute cap of 13 CVs, including the AI Cover
+              Letter Studio. Maximum capacity for leaders, consultants, and multi-track candidates.
             </p>
           </div>
         </div>
 
         <p className="text-xs text-[#77786F] dark:text-[#94A3B8] pt-2 border-t border-black/10 dark:border-white/10">
-          <span className="font-bold text-[#111111] dark:text-white">Notice:</span> Verified
-          downloads are delivered directly as pristine, high-resolution PDF and Microsoft Word
-          (.docx) documents ready for job applications.
+          <span className="font-bold text-[#111111] dark:text-white">Notice:</span> The AI
+          Cover Letter Studio (job-description tailoring with PDF &amp; Word export) is exclusive
+          to the <strong className="text-[#111111] dark:text-white">Standard Career Pro</strong>{" "}
+          and <strong className="text-[#111111] dark:text-white">Executive &amp; Multi-Track</strong>{" "}
+          packages. Verified downloads are delivered directly as high-resolution PDF and Microsoft
+          Word (.docx) documents.
         </p>
       </section>
     </div>

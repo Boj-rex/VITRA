@@ -13,7 +13,7 @@ import {
   Target,
 } from "lucide-react";
 import { Badge, Card } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { FieldLabel, Input, Select, Textarea } from "@/components/ui/input";
 import { SubscriptionRequiredModal } from "@/components/billing/SubscriptionRequiredModal";
 import type { CoverLetterTone } from "@/lib/cv/cover-letter";
@@ -27,14 +27,16 @@ interface CoverLetterStudioProps {
     email: string;
     country: string;
   };
-  hasActiveSubscription: boolean;
+  hasCoverLetterAccess: boolean;
+  currentPlanId?: string | null;
 }
 
 export function CoverLetterStudio({
   cvs,
   initialCvId,
   userDefaults,
-  hasActiveSubscription,
+  hasCoverLetterAccess,
+  currentPlanId,
 }: CoverLetterStudioProps) {
   const defaultCv = useMemo(
     () => cvs.find((c) => c.id === initialCvId) || cvs[0] || null,
@@ -185,7 +187,7 @@ export function CoverLetterStudio({
     }
 
     setRequestedFormat(format);
-    if (!hasActiveSubscription) {
+    if (!hasCoverLetterAccess) {
       setShowSubModal(true);
       return;
     }
@@ -245,6 +247,73 @@ export function CoverLetterStudio({
     }
   }
 
+  if (!hasCoverLetterAccess) {
+    return (
+      <div className="mx-auto max-w-3xl py-6">
+        <Card className="p-6 sm:p-10 space-y-6 border-2 border-black dark:border-[#333C52] shadow-sticker">
+          <div className="flex items-start gap-4">
+            <div className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border-2 border-black dark:border-[#333C52] bg-[#FEF3C7] dark:bg-[#252210] text-[#92400E] dark:text-[#FBBF24]">
+              <Lock className="h-6 w-6" />
+            </div>
+            <div className="space-y-1.5">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center rounded-full border border-black/20 dark:border-white/20 bg-[#EDE9FE] dark:bg-[#2E1065] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#5B21B6] dark:text-[#C4B5FD]">
+                  Pro &amp; Executive Exclusive
+                </span>
+                {currentPlanId === "starter" && (
+                  <Badge variant="neutral">Current Plan: Starter (2 CVs)</Badge>
+                )}
+              </div>
+              <h1 className="font-tech text-2xl sm:text-3xl font-bold text-[#111111] dark:text-white">
+                Unlock the AI Cover Letter Studio
+              </h1>
+              <p className="text-sm text-[#55564E] dark:text-[#CBD5E1] leading-relaxed">
+                Write a Cover Letter—with AI job-description tailoring grounded in your saved CV
+                plus instant PDF and Word (.docx) export—is available exclusively on the{" "}
+                <strong className="text-[#111111] dark:text-white">
+                  Standard Career Pro (₦15,000)
+                </strong>{" "}
+                and{" "}
+                <strong className="text-[#111111] dark:text-white">
+                  Executive &amp; Multi-Track (₦20,000)
+                </strong>{" "}
+                packages.
+              </p>
+            </div>
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-2 text-xs">
+            <div className="rounded-xl border border-[#E2DDD2] dark:border-[#333C52] bg-[#D1FAE5]/60 dark:bg-[#0E2E23]/60 p-4 space-y-1">
+              <p className="font-bold text-[#065F46] dark:text-[#34D399]">
+                Standard Career Pro · ₦15,000
+              </p>
+              <p className="text-[#55564E] dark:text-[#CBD5E1]">
+                Up to 6 tailored CVs + full AI Cover Letter Studio &amp; PDF/Word downloads.
+              </p>
+            </div>
+            <div className="rounded-xl border border-[#E2DDD2] dark:border-[#333C52] bg-[#E0F2FE]/60 dark:bg-[#0F2942]/60 p-4 space-y-1">
+              <p className="font-bold text-[#0369A1] dark:text-[#60A5FA]">
+                Executive &amp; Multi-Track · ₦20,000
+              </p>
+              <p className="text-[#55564E] dark:text-[#CBD5E1]">
+                Up to 13 tailored CVs + priority AI &amp; full AI Cover Letter Studio access.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3 pt-2">
+            <Link href="/pricing" className={buttonVariants({ variant: "primary" })}>
+              Upgrade to Pro or Executive
+            </Link>
+            <Link href="/dashboard" className={buttonVariants({ variant: "outline" })}>
+              Back to Dashboard
+            </Link>
+          </div>
+        </Card>
+      </div>
+    );
+  }
+
   return (
     <div className="mx-auto max-w-[1360px] space-y-6">
       {/* Header */}
@@ -283,7 +352,7 @@ export function CoverLetterStudio({
           >
             <Download className="h-3.5 w-3.5" />
             <span>{exporting === "docx" ? "Exporting..." : "Download DOCX"}</span>
-            {!hasActiveSubscription && <Lock className="h-3 w-3 text-amber-600 ml-0.5" />}
+            {!hasCoverLetterAccess && <Lock className="h-3 w-3 text-amber-600 ml-0.5" />}
           </Button>
           <Button
             type="button"
@@ -294,7 +363,7 @@ export function CoverLetterStudio({
           >
             <Download className="h-3.5 w-3.5" />
             <span>{exporting === "pdf" ? "Exporting..." : "Download PDF"}</span>
-            {!hasActiveSubscription && <Lock className="h-3 w-3 text-amber-300 ml-0.5" />}
+            {!hasCoverLetterAccess && <Lock className="h-3 w-3 text-amber-300 ml-0.5" />}
           </Button>
         </div>
       </div>

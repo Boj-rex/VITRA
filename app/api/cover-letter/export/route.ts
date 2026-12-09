@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getAuthenticatedUser } from "@/lib/auth/session";
+import { hasCoverLetterAccess } from "@/lib/auth/plan-access";
 import {
   generateCoverLetterDocxBuffer,
   generateCoverLetterPdfBuffer,
@@ -26,12 +27,14 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: false, error: "Unauthorized" }, { status: 401 });
   }
 
-  if (user.role !== "admin" && (!user.planId || user.maxCvs <= 0)) {
+  if (!hasCoverLetterAccess(user)) {
     return NextResponse.json(
       {
         ok: false,
-        error: "A paid subscription is required to export your cover letter. Please activate a package.",
+        error:
+          "Cover Letter export is exclusive to Standard Career Pro and Executive & Multi-Track packages. Please upgrade to unlock this feature.",
         paymentRequired: true,
+        upgradeRequired: true,
         plansUrl: "/pricing",
       },
       { status: 403 }

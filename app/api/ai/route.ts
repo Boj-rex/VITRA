@@ -15,6 +15,7 @@ import {
   generateCoverLetterDeterministic,
 } from "@/lib/cv/cover-letter";
 import { createEmptyStructuredCv } from "@/lib/cv/defaults";
+import { hasCoverLetterAccess } from "@/lib/auth/plan-access";
 import {
   compareCvWithJobDescription,
   evaluateCvQuality,
@@ -285,6 +286,19 @@ export async function POST(request: Request) {
     }
 
     if (payload.action === "cover-letter") {
+      if (!hasCoverLetterAccess(user)) {
+        return NextResponse.json(
+          {
+            ok: false,
+            error:
+              "Write a Cover Letter is exclusive to the Standard Career Pro (₦15,000) and Executive & Multi-Track (₦20,000) packages.",
+            upgradeRequired: true,
+            plansUrl: "/pricing",
+          },
+          { status: 403 }
+        );
+      }
+
       let cvContent = createEmptyStructuredCv(user.country || "Nigeria");
       if (payload.cvId) {
         const existingCv = await cvService.getCv(payload.cvId, user.id);

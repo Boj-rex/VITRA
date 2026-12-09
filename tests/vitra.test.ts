@@ -1465,6 +1465,17 @@ University of Lagos (2017 - 2021)
       });
       expect(docxBuffer.subarray(0, 2).toString("ascii")).toBe("PK");
     });
+
+    it("restricts Cover Letter Studio access strictly to Pro, Executive, and Admin accounts", async () => {
+      const { hasCoverLetterAccess } = await import("@/lib/auth/plan-access");
+
+      expect(hasCoverLetterAccess({ role: "user", planId: null, maxCvs: 0 })).toBe(false);
+      expect(hasCoverLetterAccess({ role: "user", planId: "starter", maxCvs: 2 })).toBe(false);
+      expect(hasCoverLetterAccess({ role: "user", planId: "pro", maxCvs: 0 })).toBe(false);
+      expect(hasCoverLetterAccess({ role: "user", planId: "pro", maxCvs: 6 })).toBe(true);
+      expect(hasCoverLetterAccess({ role: "user", planId: "executive", maxCvs: 13 })).toBe(true);
+      expect(hasCoverLetterAccess({ role: "admin", planId: null, maxCvs: 0 })).toBe(true);
+    });
   });
 });
 

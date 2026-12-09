@@ -29,7 +29,7 @@ const SIDEBAR_ITEMS = [
   { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
   { href: "/create", label: "Create a CV", icon: FilePlus2 },
   { href: "/upload", label: "Improve existing CV", icon: FileUp },
-  { href: "/cover-letter", label: "Write a Cover Letter", icon: FileSignature },
+  { href: "/cover-letter", label: "Write a Cover Letter", icon: FileSignature, badge: "PRO" },
   { href: "/my-cvs", label: "My Documents", icon: FolderKanban },
   { href: "/templates", label: "Templates", icon: LayoutTemplate },
   { href: "/pricing", label: "Packages & Billing", icon: CreditCard },
@@ -91,7 +91,12 @@ function SidebarContent({
                 )}
               >
                 <Icon className="h-4 w-4 shrink-0" />
-                <span>{item.label}</span>
+                <span className="flex-1">{item.label}</span>
+                {"badge" in item && item.badge && (
+                  <span className="rounded-full bg-[#EDE9FE] dark:bg-[#2E1065] px-1.5 py-0.5 text-[9px] font-extrabold tracking-wider text-[#5B21B6] dark:text-[#C4B5FD] border border-black/15 dark:border-white/15">
+                    {item.badge}
+                  </span>
+                )}
               </Link>
             );
           })}
